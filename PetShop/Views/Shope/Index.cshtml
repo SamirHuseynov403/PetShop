@@ -1,0 +1,242 @@
+﻿@{
+    ShopeViewModel model = Model;
+    var products = model.Products;
+    int countProducts = model.CountProducts;
+    var categories = model.Categories;
+    var tags = model.Tags;
+}
+<section id="banner" class="py-3" style="background: #F9F3EC;">
+    <div class="container">
+        <div class="hero-content py-5 my-3">
+            <h2 class="display-1 mt-3 mb-0">Shop</h2>
+            <nav class="breadcrumb">
+                <a class="breadcrumb-item nav-link" href="#">Home</a>
+                <a class="breadcrumb-item nav-link" href="#">Pages</a>
+                <span class="breadcrumb-item active" aria-current="page">Shop</span>
+            </nav>
+        </div>
+    </div>
+</section>
+
+<div class="shopify-grid">
+    <div class="container py-5 my-5">
+        <div class="row flex-md-row-reverse g-md-5 mb-5">
+
+            <main class="col-md-9">
+                <div class="filter-shop d-md-flex justify-content-between align-items-center">
+                    <div class="showing-product">
+                        <p class="m-0">Showing 1–9 of 55 results</p>
+                    </div>
+                    <div class="sort-by">
+                        <select class="filter-categories border-0 m-0">
+                            <option value="">Default sorting</option>
+                            <option value="">Name (A - Z)</option>
+                            <option value="">Name (Z - A)</option>
+                            <option value="">Price (Low-High)</option>
+                            <option value="">Price (High-Low)</option>
+                            <option value="">Rating (Highest)</option>
+                            <option value="">Rating (Lowest)</option>
+                            <option value="">Model (A - Z)</option>
+                            <option value="">Model (Z - A)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="product-grid row " id="productContainer">
+
+
+                    @Html.Partial("_ProductPartial", ((ShopeViewModel)Model).Products)
+
+                </div>
+
+                <!-- / product-grid -->
+
+                <div class="d-flex justify-content-center ">
+                    <button type="button" class="btn btn-primary" id="btnLoadMore" data-total="@countProducts">Load More</button>
+                </div>
+
+            </main>
+            <aside class="col-md-3 mt-5">
+                <div class="sidebar">
+                    <div class="widget-menu">
+                        <div class="widget-search-bar">
+                            <div class="search-bar border rounded-2 border-dark-subtle pe-3">
+                                <form id="search-form" class="text-center d-flex align-items-center" action="#">
+                                    <input type="text" class="form-control border-0 bg-transparent" placeholder="Search for products" />
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+                                        <path fill="currentColor"
+                                              d="M21.71 20.29L18 16.61A9 9 0 1 0 16.61 18l3.68 3.68a1 1 0 0 0 1.42 0a1 1 0 0 0 0-1.39ZM11 18a7 7 0 1 1 7-7a7 7 0 0 1-7 7Z" />
+                                    </svg>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="widget-product-categories pt-5">
+                        <h4 class="widget-title">Categories</h4>
+                        <ul class="product-categories sidebar-list list-unstyled">
+                            <li class="cat-item">
+                                <a href="https://demo.templatesjungle.com/collections/categories">All</a>
+                            </li>
+                            @foreach (var item in categories)
+                            {
+                                <li class="cat-item">
+                                    <a href="#" class="nav-link">@item.Name</a>
+                                </li>
+                            }
+
+                        </ul>
+                    </div>
+                    <div class="widget-product-tags pt-3">
+                        <h4 class="widget-title">Tags</h4>
+                        <ul class="product-tags sidebar-list list-unstyled">
+                            @foreach (var item in tags)
+                            {
+                                <li class="tags-item">
+                                    <a href="#" class="nav-link">@item.Name</a>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                    <div class="widget-product-brands pt-3">
+                        <h4 class="widget-title">Brands</h4>
+                        <ul class="product-tags sidebar-list list-unstyled">
+                            <li class="tags-item">
+                                <a href="#" class="nav-link">Denim</a>
+                            </li>
+                            <li class="tags-item">
+                                <a href="#" class="nav-link">Puma</a>
+                            </li>
+                            <li class="tags-item">
+                                <a href="#" class="nav-link">Klaws</a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="widget-price-filter pt-3">
+                        <h4 class="widget-titlewidget-title">Filter By Price</h4>
+                        <ul class="product-tags sidebar-list list-unstyled">
+                            <li class="tags-item">
+                                <a href="#" class="nav-link">Less than $10</a>
+                            </li>
+                            <li class="tags-item">
+                                <a href="#" class="nav-link">$10- $20</a>
+                            </li>
+                            <li class="tags-item">
+                                <a href="#" class="nav-link">$20- $30</a>
+                            </li>
+                            <li class="tags-item">
+                                <a href="#" class="nav-link">$30- $40</a>
+                            </li>
+                            <li class="tags-item">
+                                <a href="#" class="nav-link">$40- $50</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    const loadMore = document.getElementById("btnLoadMore");
+    const productContainer = document.getElementById("productContainer");
+    let loaded = 0;
+    const total = parseInt(document.getElementById("btnLoadMore").dataset.total);
+    const pageSize = 3;
+    let nodes = 0;
+
+    loadMore.addEventListener('click', function () {
+        if (nodes >= total) {
+            loadMore.disabled = true;
+            return;
+        }
+        if ((total - loaded) <= pageSize) {
+            fetch(`/Shope/LoadMore?skip=${loaded}`)
+                .then(resp => resp.text())
+                .then(html => { productContainer.innerHTML += html })
+            nodes = productContainer.querySelectorAll('.col-md-4.my-4').length;
+        }
+        else {
+            fetch(`/Shope/LoadMore?skip=${loaded + pageSize}`)
+                .then(resp => resp.text())
+                .then(html => { productContainer.innerHTML += html })
+            loaded += pageSize;
+            nodes = productContainer.querySelectorAll('.col-md-4.my-4').length;
+        }
+
+    });
+
+    const basketCount = document.getElementById("basketCount");
+    const basketCartCount = document.getElementById("basketCartCount");
+    const cartBasketItems = document.getElementById("cartBasketItems");
+    const cartItemName = document.getElementById("cartItemName");
+    const cartItemCount = document.getElementById("cartItemCount");
+    const cartItemPrice = document.getElementById("cartItemPrice");
+    const wishListCount = document.getElementById("wishListCount");
+
+    function addToBasket(id) {
+        fetch(`https://localhost:7263/basket/addToBasket/${id}`)
+            .then(response => response.json())
+            .then(data => {
+                console.log(data);
+                cartBasketItems.innerHTML = "";
+                basketCount.innerHTML = data.count;
+                basketCartCount.innerHTML = data.count;
+                for (let product of data.basketItems) {
+                    cartBasketItems.innerHTML += `<li class="list-group-item d-flex justify-content-between lh-sm">
+                <div>
+                    <h6 class="my-0">Grey Hoodie</h6>
+                        <small id="cartItemName" class="text-body-secondary">${product.name}</small>
+                    </div>
+                    <div>
+                        <h6 class="my-0">Count</h6>
+                                <small id="cartItemCount" class="text-body-secondary">${product.count}</small>
+                    </div>
+                    <div>
+                        <h6 class="my-0">Price</h6>
+                                    <span id="cartItemPrice" class="text-body-secondary">${product.price * product.count}</span>
+                </li>`
+                }
+            });
+    };
+
+    function addToWishList(id) {
+        fetch(`https://localhost:7263/wishlist/addToWishList/${id}`)
+            .then(response => response.json())
+            .then(data => {
+                wishListCount.innerHTML = data.countWishList;
+                })
+            };
+
+    function InitBasket() {
+        fetch(`https://localhost:7263/basket/InitBasket`)
+            .then(response => response.json())
+            .then(data => {
+                console.log(data);
+                cartBasketItems.innerHTML = "";
+                basketCount.innerHTML = data.count;
+                basketCartCount.innerHTML = data.count;
+                for (let product of data.basketItems) {
+                    let topPrice = product.price * product.count;
+                    cartBasketItems.innerHTML += `<li class="list-group-item d-flex justify-content-between lh-sm">
+                    <div>
+                            <h6 class="my-0">Grey Hoodie</h6>
+                        <small id="cartItemName" class="text-body-secondary">${product.name}</small>
+                    </div>
+                    <div>
+                        <h6 class="my-0">Count</h6>
+                                <small id="cartItemCount" class="text-body-secondary">${product.count}</small>
+                    </div>
+                    <div>
+                        <h6 class="my-0">Price</h6>
+                                        <span id="cartItemPrice" class="text-body-secondary">${topPrice}</span>
+                    </div>
+                    </li>`
+                }
+            });
+    };
+
+    InitBasket();
+
+</script>
